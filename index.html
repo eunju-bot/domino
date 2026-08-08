@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>산업혁명 도미노 체인 게임</title>
+<style>
+  :root{
+    --navy:#1F3864;
+    --navy-light:#DCE6F1;
+    --cream:#FFF8E7;
+    --orange:#C55A11;
+    --orange-light:#FBE5D6;
+    --green:#2E7D32;
+    --green-light:#E8F5E9;
+    --red:#C62828;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+    background:linear-gradient(180deg,#f5f7fa 0%, #eef1f6 100%);
+    color:#222;
+    padding-bottom:40px;
+  }
+  header{
+    background:var(--navy);
+    color:white;
+    padding:22px 16px 18px;
+    text-align:center;
+    box-shadow:0 3px 10px rgba(0,0,0,0.15);
+  }
+  header h1{
+    margin:0 0 6px;
+    font-size:1.5rem;
+    letter-spacing:0.5px;
+  }
+  header p{
+    margin:0;
+    font-size:0.9rem;
+    opacity:0.85;
+  }
+  .tabs{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:18px auto 6px;
+    max-width:900px;
+    padding:0 12px;
+  }
+  .tab-btn{
+    border:2px solid var(--navy);
+    background:white;
+    color:var(--navy);
+    padding:10px 16px;
+    border-radius:20px;
+    font-size:0.95rem;
+    font-weight:bold;
+    cursor:pointer;
+    transition:all 0.2s;
+    position:relative;
+  }
+  .tab-btn.active{
+    background:var(--navy);
+    color:white;
+  }
+  .tab-btn .check{
+    color:var(--green);
+    margin-left:4px;
+  }
+  .tab-btn.active .check{ color:#9fe6a0; }
+
+  main{
+    max-width:900px;
+    margin:0 auto;
+    padding:10px 16px 30px;
+  }
+  .stage-title{
+    text-align:center;
+    color:var(--navy);
+    font-size:1.1rem;
+    font-weight:bold;
+    margin:14px 0 4px;
+  }
+  .stage-sub{
+    text-align:center;
+    color:#666;
+    font-size:0.85rem;
+    margin-bottom:18px;
+  }
+
+  .slots{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:18px 0 22px;
+    min-height:120px;
+  }
+  .slot{
+    width:150px;
+    min-height:110px;
+    border:3px dashed #b9c4d6;
+    border-radius:10px;
+    background:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    transition:all 0.2s;
+  }
+  .slot.filled{
+    border-style:solid;
+    border-color:var(--navy-light);
+  }
+  .slot-num{
+    position:absolute;
+    top:-14px;
+    left:8px;
+    background:var(--navy);
+    color:white;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:0.85rem;
+    font-weight:bold;
+  }
+  .arrow{
+    display:flex;
+    align-items:center;
+    font-size:1.6rem;
+    color:var(--navy);
+    font-weight:bold;
+    align-self:center;
+  }
+
+  .card{
+    width:140px;
+    min-height:100px;
+    background:var(--cream);
+    border:2px solid var(--navy);
+    border-radius:8px;
+    padding:10px 8px;
+    font-size:0.85rem;
+    line-height:1.35;
+    text-align:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    user-select:none;
+    box-shadow:2px 2px 0 rgba(31,56,100,0.15);
+    transition:transform 0.15s, box-shadow 0.15s;
+  }
+  .card:active{ transform:scale(0.97); }
+  .card.selected{
+    outline:3px solid var(--orange);
+    background:var(--orange-light);
+  }
+  .card.placed{
+    box-shadow:none;
+  }
+  .card.wrong{
+    background:#fdecea;
+    border-color:var(--red);
+    animation: shake 0.35s;
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-5px);}
+    75%{transform:translateX(5px);}
+  }
+  .card.fall{
+    animation: domino-fall 0.5s ease forwards;
+  }
+  @keyframes domino-fall{
+    0%{transform:rotate(0deg);}
+    60%{transform:rotate(28deg);}
+    100%{transform:rotate(20deg); opacity:0.55;}
+  }
+
+  .pool-label{
+    text-align:center;
+    color:var(--navy);
+    font-weight:bold;
+    font-size:0.9rem;
+    margin:6px 0 10px;
+  }
+  .pool{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:center;
+    padding:14px;
+    background:#fff;
+    border-radius:10px;
+    border:1px solid #e0e0e0;
+    min-height:110px;
+  }
+
+  .controls{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-top:22px;
+    flex-wrap:wrap;
+  }
+  button.action{
+    border:none;
+    padding:12px 26px;
+    border-radius:24px;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+    transition:transform 0.15s;
+  }
+  button.action:active{ transform:scale(0.96); }
+  .btn-check{ background:var(--navy); color:white; }
+  .btn-reset{ background:#eee; color:#444; }
+
+  .feedback{
+    text-align:center;
+    margin-top:16px;
+    font-size:1rem;
+    font-weight:bold;
+    min-height:28px;
+  }
+  .feedback.ok{ color:var(--green); }
+  .feedback.no{ color:var(--red); }
+
+  .why-box{
+    max-width:600px;
+    margin:20px auto 0;
+    background:var(--navy-light);
+    border-radius:10px;
+    padding:14px 18px;
+    display:none;
+  }
+  .why-box.show{ display:block; }
+  .why-box p{ margin:0 0 8px; font-size:0.88rem; color:var(--navy); font-weight:bold; }
+  .why-box textarea{
+    width:100%;
+    min-height:60px;
+    border:1px solid #b9c4d6;
+    border-radius:6px;
+    padding:8px;
+    font-size:0.9rem;
+    font-family:inherit;
+    resize:vertical;
+  }
+
+  .progress-bar{
+    max-width:400px;
+    margin:16px auto 0;
+    background:#e0e0e0;
+    border-radius:20px;
+    overflow:hidden;
+    height:14px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--orange);
+    width:0%;
+    transition:width 0.4s;
+  }
+  .progress-text{
+    text-align:center;
+    font-size:0.8rem;
+    color:#666;
+    margin-top:6px;
+  }
+
+  @media (max-width:480px){
+    .slot, .card{ width:110px; }
+    .arrow{ font-size:1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⛓️ 산업혁명 도미노 체인 게임</h1>
+  <p>원인과 결과를 순서대로 연결해 도미노를 완성해 보세요</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<main>
+  <div class="stage-title" id="stageTitle"></div>
+  <div class="stage-sub">카드를 눌러 선택한 뒤, 놓고 싶은 순서 칸을 눌러 배치하세요</div>
+
+  <div class="slots" id="slots"></div>
+
+  <div class="pool-label">🗂 카드 보관함</div>
+  <div class="pool" id="pool"></div>
+
+  <div class="controls">
+    <button class="action btn-check" onclick="checkAnswer()">✅ 확인하기</button>
+    <button class="action btn-reset" onclick="resetStage()">🔄 다시 섞기</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="why-box" id="whyBox">
+    <p>💬 왜 이 순서일까요? 한 문장으로 설명해 보세요.</p>
+    <textarea id="whyText" placeholder="예: 증기 기관이 먼저 발명되어야 공장에서 기계를 쓸 수 있기 때문입니다."></textarea>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">완성한 체인: 0 / 4</div>
+</main>
+
+<script>
+const STAGES = [
+  {
+    key:'agri', label:'농업', title:'농업 사회 — 정착과 식량 생산',
+    cards:[
+      '수렵과 채집을 하던 인류가 한곳에 정착함',
+      '정착하여 농경 생활을 시작함',
+      '농기구를 사용해 더 많은 식량을 생산함',
+      '생활 형태가 안정되고 사회가 형성됨'
+    ]
+  },
+  {
+    key:'1st', label:'1차', title:'1차 산업혁명 — 기계화 혁명',
+    cards:[
+      '증기 기관이 발명됨',
+      '공장에서 기계로 물건을 만들기 시작함',
+      '방적기·방직기로 면 공업이 크게 발달함'
+    ]
+  },
+  {
+    key:'2nd', label:'2차', title:'2차 산업혁명 — 대량 생산 혁명',
+    cards:[
+      '전기 에너지가 널리 쓰이게 됨',
+      '공장제 기계 공업이 확대됨',
+      '대량 생산이 가능해짐',
+      '노동력과 생산 비용이 크게 줄어듦'
+    ]
+  },
+  {
+    key:'3rd', label:'3차', title:'3차 산업혁명 — 디지털 혁명',
+    cards:[
+      '컴퓨터와 인터넷이 발달함',
+      '정보와 지식이 중요하게 됨',
+      '일상생활이 편리해지고 산업이 자동화됨'
+    ]
+  },
+  {
+    key:'4th', label:'4차', title:'4차 산업혁명 — 지능화 혁명',
+    cards:[
+      '사물인터넷·빅데이터·인공지능이 발달함',
+      '모든 것이 서로 연결됨',
+      '사회가 더 지능화되고 직업 세계가 빠르게 변함'
+    ]
+  }
+];
+
+let currentStage = 0;
+let completed = {};      // key -> true
+let slotState = {};      // index -> card text (per stage, reset on stage load)
+let poolCards = [];
+let selectedCard = null; // {text, fromSlot: index|null}
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  STAGES.forEach((s, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (idx===currentStage ? ' active':'');
+    btn.innerHTML = s.label + (completed[s.key] ? ' <span class="check">✔</span>' : '');
+    btn.onclick = () => { currentStage = idx; loadStage(); };
+    tabs.appendChild(btn);
+  });
+}
+
+function loadStage(){
+  renderTabs();
+  const stage = STAGES[currentStage];
+  document.getElementById('stageTitle').textContent = stage.title;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('whyBox').classList.remove('show');
+  document.getElementById('whyText').value = '';
+  selectedCard = null;
+
+  slotState = {};
+  for(let i=0;i<stage.cards.length;i++) slotState[i] = null;
+  poolCards = shuffle(stage.cards);
+
+  renderSlots();
+  renderPool();
+}
+
+function resetStage(){ loadStage(); }
+
+function renderSlots(){
+  const stage = STAGES[currentStage];
+  const wrap = document.getElementById('slots');
+  wrap.innerHTML = '';
+  stage.cards.forEach((_, i) => {
+    if(i>0){
+      const arrow = document.createElement('div');
+      arrow.className = 'arrow';
+      arrow.textContent = '→';
+      wrap.appendChild(arrow);
+    }
+    const slot = document.createElement('div');
+    slot.className = 'slot' + (slotState[i] ? ' filled' : '');
+    slot.onclick = () => onSlotClick(i);
+
+    const num = document.createElement('div');
+    num.className = 'slot-num';
+    num.textContent = i+1;
+    slot.appendChild(num);
+
+    if(slotState[i]){
+      const card = document.createElement('div');
+      card.className = 'card placed';
+      card.id = 'slotcard-'+i;
+      card.textContent = slotState[i];
+      card.onclick = (e) => { e.stopPropagation(); onSlotCardClick(i); };
+      slot.appendChild(card);
+    }
+    wrap.appendChild(slot);
+  });
+}
+
+function renderPool(){
+  const pool = document.getElementById('pool');
+  pool.innerHTML = '';
+  poolCards.forEach((text, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    if(selectedCard && selectedCard.fromSlot===null && selectedCard.poolIndex===i){
+      card.classList.add('selected');
+    }
+    card.textContent = text;
+    card.onclick = () => onPoolCardClick(i);
+    pool.appendChild(card);
+  });
+}
+
+function onPoolCardClick(i){
+  selectedCard = { text: poolCards[i], fromSlot: null, poolIndex: i };
+  renderPool();
+}
+
+function onSlotCardClick(i){
+  // pick card back up from slot
+  selectedCard = { text: slotState[i], fromSlot: i };
+  renderSlots();
+  highlightSelectedSlot(i);
+}
+
+function highlightSelectedSlot(i){
+  const el = document.getElementById('slotcard-'+i);
+  if(el) el.classList.add('selected');
+}
+
+function onSlotClick(i){
+  if(!selectedCard) return;
+
+  if(selectedCard.fromSlot !== null){
+    // swap between two slots
+    const other = slotState[i];
+    slotState[i] = selectedCard.text;
+    slotState[selectedCard.fromSlot] = other;
+  } else {
+    // place from pool; if slot occupied, swap back to pool
+    const occupied = slotState[i];
+    slotState[i] = selectedCard.text;
+    poolCards.splice(selectedCard.poolIndex, 1);
+    if(occupied) poolCards.push(occupied);
+  }
+  selectedCard = null;
+  renderSlots();
+  renderPool();
+}
+
+function checkAnswer(){
+  const stage = STAGES[currentStage];
+  const filled = stage.cards.every((_, i) => slotState[i]);
+  if(!filled){
+    const fb = document.getElementById('feedback');
+    fb.textContent = '모든 칸을 채워주세요!';
+    fb.className = 'feedback no';
+    return;
+  }
+  let allCorrect = true;
+  stage.cards.forEach((correctText, i) => {
+    const el = document.getElementById('slotcard-'+i);
+    if(slotState[i] === correctText){
+      if(el) el.classList.remove('wrong');
+    } else {
+      allCorrect = false;
+      if(el){
+        el.classList.add('wrong');
+        setTimeout(()=>el.classList.remove('wrong'), 500);
+      }
+    }
+  });
+
+  const fb = document.getElementById('feedback');
+  if(allCorrect){
+    fb.textContent = '🎉 정답입니다! 도미노가 완성되었어요!';
+    fb.className = 'feedback ok';
+    completed[stage.key] = true;
+    playDominoFall();
+    document.getElementById('whyBox').classList.add('show');
+    updateProgress();
+    renderTabs();
+  } else {
+    fb.textContent = '❌ 순서가 맞지 않아요. 빨간 카드를 다시 확인해 보세요.';
+    fb.className = 'feedback no';
+  }
+}
+
+function playDominoFall(){
+  const stage = STAGES[currentStage];
+  stage.cards.forEach((_, i) => {
+    const el = document.getElementById('slotcard-'+i);
+    if(el){
+      setTimeout(() => {
+        el.classList.add('fall');
+      }, i*180);
+    }
+  });
+}
+
+function updateProgress(){
+  const total = STAGES.length;
+  const done = Object.keys(completed).length;
+  document.getElementById('progressFill').style.width = (done/total*100)+'%';
+  document.getElementById('progressText').textContent = `완성한 체인: ${done} / ${total}`;
+}
+
+loadStage();
+</script>
+
+</body>
+</html>
